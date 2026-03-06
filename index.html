@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I'm Good - 记录美好的自己</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF6B9D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="I'm Good">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #FF6B9D;
+  --primary-light: #FFA3C4;
+  --secondary: #C084FC;
+  --accent: #FFB347;
+  --bg: #FFF8F0;
+  --card: #FFFFFF;
+  --text: #4A3728;
+  --text-light: #8B7355;
+  --shadow: 0 4px 20px rgba(255,107,157,0.15);
+}
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 顶部横幅 */
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  padding: 32px 20px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: 0; right: 0;
+  height: 40px;
+  background: var(--bg);
+  border-radius: 50% 50% 0 0;
+}
+
+.header h1 {
+  font-size: 2.2em;
+  color: white;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header p {
+  color: rgba(255,255,255,0.9);
+  margin-top: 8px;
+  font-size: 0.95em;
+}
+
+.streak-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.25);
+  color: white;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 0.85em;
+  margin-top: 12px;
+  backdrop-filter: blur(4px);
+}
+
+/* 主体容器 */
+.container {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+/* 今日总开心值 */
+.today-summary {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: -10px;
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow);
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.today-summary .label { color: var(--text-light); font-size: 0.85em; }
+.today-summary .value {
+  font-size: 2.8em;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+.today-summary .unit { color: var(--text-light); font-size: 0.85em; }
+
+/* 输入区域 */
+.input-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.input-card h3 {
+  font-size: 1em;
+  color: var(--text-light);
+  margin-bottom: 14px;
+}
+
+.input-card textarea {
+  width: 100%;
+  border: 2px solid #F0E6DC;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 0.95em;
+  font-family: inherit;
+  resize: none;
+  height: 80px;
+  transition: border-color 0.3s;
+  outline: none;
+  color: var(--text);
+}
+
+.input-card textarea:focus {
+  border-color: var(--primary-light);
+}
+
+.input-card textarea::placeholder {
+  color: #C4B5A5;
+}
+
+/* 开心值选择 */
+.happy-selector {
+  margin: 16px 0;
+}
+
+.happy-selector .label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.happy-selector .label-row span { color: var(--text-light); font-size: 0.9em; }
+
+.happy-display {
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.happy-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.happy-btn {
+  flex: 1;
+  aspect-ratio: 1;
+  border: 2px solid #F0E6DC;
+  background: white;
+  border-radius: 12px;
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.happy-btn:hover {
+  border-color: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.happy-btn.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255,107,157,0.3);
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  font-size: 1.05em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255,107,157,0.35);
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+}
+
+/* Tab切换 */
+.tab-bar {
+  display: flex;
+  background: white;
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  background: none;
+}
+
+.tab.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: 0 2px 10px rgba(255,107,157,0.3);
+}
+
+/* 今日记录 */
+.records-section { margin-bottom: 20px; }
+
+.record-item {
+  background: white;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: slideIn 0.3s ease;
+  position: relative;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.record-score {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1em;
+  color: white;
+}
+
+.score-low { background: linear-gradient(135deg, #FFB347, #FFCC80); }
+.score-mid { background: linear-gradient(135deg, #FF6B9D, #FFA3C4); }
+.score-high { background: linear-gradient(135deg, #C084FC, #A855F7); }
+
+.record-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-text {
+  font-size: 0.95em;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.record-time {
+  font-size: 0.75em;
+  color: #BBA88E;
+  margin-top: 4px;
+}
+
+.record-delete {
+  background: none;
+  border: none;
+  color: #DDD;
+  font-size: 1.2em;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.record-delete:hover {
+  color: #FF6B6B;
+  background: #FFF0F0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-light);
+}
+
+.empty-state .icon { font-size: 3em; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 0.9em; }
+
+/* 曲线图 */
+.chart-card {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.chart-card h3 {
+  font-size: 1em;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+.chart-subtitle {
+  font-size: 0.8em;
+  color: #C4B5A5;
+  margin-bottom: 16px;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* 日期导航 */
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.date-nav button {
+  background: none;
+  border: 2px solid #F0E6DC;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  font-size: 1.1em;
+  cursor: pointer;
+  color: var(--text-light);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.date-nav button:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.date-nav .date-text {
+  font-weight: 700;
+  font-size: 1em;
+  color: var(--text);
+  min-width: 140px;
+  text-align: center;
+}
+
+/* 历史日记录 */
+.history-day {
+  margin-bottom: 16px;
+}
+
+.history-date {
+  font-size: 0.85em;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  padding-left: 4px;
+  font-weight: 600;
+}
+
+/* 鼓励语弹窗 */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: white;
+  padding: 14px 28px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  font-weight: 600;
+  color: var(--primary);
+  z-index: 1000;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 范围选择 */
+.range-selector {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.range-btn {
+  padding: 6px 14px;
+  border: 2px solid #F0E6DC;
+  background: white;
+  border-radius: 10px;
+  font-size: 0.8em;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 600;
+}
+
+.range-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* 累计统计 */
+.stats-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  flex: 1;
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.stat-card .stat-value {
+  font-size: 1.6em;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-card .stat-label {
+  font-size: 0.75em;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* 隐藏的section */
+.section { display: none; }
+.section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>I'm Good</h1>
+  <p>每一点进步都值得被记住</p>
+  <div class="streak-badge" id="streakBadge"></div>
+</div>
+
+<div class="container">
+  <div class="today-summary">
+    <div class="label">今日开心值</div>
+    <div class="value" id="todayScore">0</div>
+    <div class="unit">你今天很棒哦</div>
+  </div>
+
+  <!-- 输入 -->
+  <div class="input-card">
+    <h3>今天有什么让你满意的事？</h3>
+    <textarea id="inputText" placeholder="比如：今天按时完成了工作、吃了一顿好吃的、读了几页书..."></textarea>
+    <div class="happy-selector">
+      <div class="label-row">
+        <span>这件事让你多开心？</span>
+        <span class="happy-display" id="happyDisplay">5</span>
+      </div>
+      <div class="happy-buttons" id="happyBtns"></div>
+    </div>
+    <button class="submit-btn" onclick="addRecord()">记录这份美好</button>
+  </div>
+
+  <!-- Tab -->
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('records')">今日记录</button>
+    <button class="tab" onclick="switchTab('chart')">开心曲线</button>
+    <button class="tab" onclick="switchTab('history')">历史回顾</button>
+  </div>
+
+  <!-- 今日记录 -->
+  <div class="section active" id="sec-records">
+    <div class="records-section" id="todayRecords"></div>
+  </div>
+
+  <!-- 开心曲线 -->
+  <div class="section" id="sec-chart">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="totalDays">0</div>
+        <div class="stat-label">记录天数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalRecords">0</div>
+        <div class="stat-label">美好瞬间</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalHappy">0</div>
+        <div class="stat-label">累计开心值</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>累计开心曲线</h3>
+      <div class="chart-subtitle">每一天都在变得更好</div>
+      <div class="range-selector">
+        <button class="range-btn active" onclick="setRange(7)">7天</button>
+        <button class="range-btn" onclick="setRange(14)">14天</button>
+        <button class="range-btn" onclick="setRange(30)">30天</button>
+        <button class="range-btn" onclick="setRange(0)">全部</button>
+      </div>
+      <div class="chart-container">
+        <canvas id="chartCanvas"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>每日开心值</h3>
+      <div class="chart-subtitle">看看每天收获了多少快乐</div>
+      <div class="chart-container">
+        <canvas id="dailyCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史 -->
+  <div class="section" id="sec-history">
+    <div class="date-nav">
+      <button onclick="navHistory(-1)">&lt;</button>
+      <span class="date-text" id="historyDate"></span>
+      <button onclick="navHistory(1)">&gt;</button>
+    </div>
+    <div id="historyRecords"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========= 数据层 =========
+const STORAGE_KEY = 'imgood_data';
+
+function loadData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(dateStr) {
+  const [y, m, d] = dateStr.split('-');
+  const weekDays = ['日','一','二','三','四','五','六'];
+  const dt = new Date(+y, +m-1, +d);
+  return `${+m}月${+d}日 周${weekDays[dt.getDay()]}`;
+}
+
+// ========= 开心值按钮 =========
+let selectedHappy = 5;
+
+(function initHappyBtns() {
+  const container = document.getElementById('happyBtns');
+  for (let i = 1; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'happy-btn' + (i === 5 ? ' active' : '');
+    btn.textContent = i;
+    btn.onclick = () => selectHappy(i);
+    container.appendChild(btn);
+  }
+})();
+
+function selectHappy(val) {
+  selectedHappy = val;
+  document.getElementById('happyDisplay').textContent = val;
+  document.querySelectorAll('.happy-btn').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 === val);
+  });
+}
+
+// ========= 添加记录 =========
+const encouragements = [
+  '你真的很棒！继续加油~',
+  '看，你又发现了生活中的美好！',
+  '每一份记录都是对自己的肯定',
+  '今天的你比昨天更好了呢',
+  '这份快乐值得被记住',
+  '你正在成为更好的自己',
+  '生活因为这些小事变得闪闪发光',
+  '你值得所有的美好',
+  '给自己一个大大的拥抱吧',
+  '积少成多，幸福会越来越多的',
+];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function addRecord() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) {
+    showToast('写点什么吧，哪怕很小的事也可以~');
+    return;
+  }
+
+  const data = loadData();
+  const today = getToday();
+  if (!data[today]) data[today] = [];
+
+  data[today].push({
+    text: text,
+    score: selectedHappy,
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+    id: Date.now()
+  });
+
+  saveData(data);
+  document.getElementById('inputText').value = '';
+  selectHappy(5);
+
+  showToast(encouragements[Math.floor(Math.random() * encouragements.length)]);
+  renderAll();
+}
+
+// ========= 删除记录 =========
+function deleteRecord(dateStr, id) {
+  const data = loadData();
+  if (data[dateStr]) {
+    data[dateStr] = data[dateStr].filter(r => r.id !== id);
+    if (data[dateStr].length === 0) delete data[dateStr];
+    saveData(data);
+    renderAll();
+  }
+}
+
+// ========= 渲染今日记录 =========
+function renderTodayRecords() {
+  const data = loadData();
+  const today = getToday();
+  const records = data[today] || [];
+  const container = document.getElementById('todayRecords');
+
+  // 今日总分
+  const totalToday = records.reduce((s, r) => s + r.score, 0);
+  document.getElementById('todayScore').textContent = totalToday;
+
+  if (records.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">~</div><p>还没有记录哦<br>写下今天第一件让你满意的事吧</p></div>';
+    return;
+  }
+
+  container.innerHTML = records.slice().reverse().map(r => {
+    const cls = r.score <= 3 ? 'score-low' : r.score <= 6 ? 'score-mid' : 'score-high';
+    return `<div class="record-item">
+      <div class="record-score ${cls}">${r.score}</div>
+      <div class="record-content">
+        <div class="record-text">${escHtml(r.text)}</div>
+        <div class="record-time">${r.time}</div>
+      </div>
+      <button class="record-delete" onclick="deleteRecord('${today}',${r.id})" title="删除">&times;</button>
+    </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ========= 连续打卡 =========
+function calcStreak() {
+  const data = loadData();
+  const dates = Object.keys(data).sort().reverse();
+  if (dates.length === 0) return 0;
+
+  let streak = 0;
+  let check = new Date();
+  // 如果今天还没记录，从昨天开始算也行（但显示0）
+  const today = getToday();
+  if (!data[today]) return 0;
+
+  for (let i = 0; i < 1000; i++) {
+    const ds = `${check.getFullYear()}-${String(check.getMonth()+1).padStart(2,'0')}-${String(check.getDate()).padStart(2,'0')}`;
+    if (data[ds]) {
+      streak++;
+      check.setDate(check.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
+function renderStreak() {
+  const streak = calcStreak();
+  const badge = document.getElementById('streakBadge');
+  if (streak > 0) {
+    badge.textContent = `已连续记录 ${streak} 天`;
+  } else {
+    badge.textContent = '今天还没有记录哦';
+  }
+}
+
+// ========= 开心曲线 =========
+let chartRange = 7;
+
+function setRange(n) {
+  chartRange = n;
+  document.querySelectorAll('.range-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.textContent) === n || (n === 0 && b.textContent === '全部'));
+  });
+  renderCharts();
+}
+
+function getDailyData(range) {
+  const data = loadData();
+  const allDates = Object.keys(data).sort();
+  if (allDates.length === 0) return { labels: [], daily: [], cumulative: [] };
+
+  let dates;
+  if (range === 0) {
+    // 全部 - 从第一天到今天
+    const first = new Date(allDates[0]);
+    const last = new Date();
+    dates = [];
+    for (let d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+      dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+    }
+  } else {
+    dates = [];
+    const today = new Date();
+    for (let i = range - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+    }
+  }
+
+  // 计算range开始前的累加值
+  let priorSum = 0;
+  for (const dateStr of allDates) {
+    if (dateStr < dates[0]) {
+      priorSum += (data[dateStr] || []).reduce((s, r) => s + r.score, 0);
+    }
+  }
+
+  const labels = dates.map(d => {
+    const [, m, day] = d.split('-');
+    return `${+m}/${+day}`;
+  });
+
+  const daily = dates.map(d => (data[d] || []).reduce((s, r) => s + r.score, 0));
+
+  let cum = priorSum;
+  const cumulative = daily.map(v => { cum += v; return cum; });
+
+  return { labels, daily, cumulative };
+}
+
+function renderCharts() {
+  const { labels, daily, cumulative } = getDailyData(chartRange);
+  drawLineChart('chartCanvas', labels, cumulative, 'rgba(192,132,252,', true);
+  drawBarChart('dailyCanvas', labels, daily);
+
+  // 统计
+  const data = loadData();
+  const allDates = Object.keys(data);
+  const allRecords = allDates.reduce((s, d) => s + data[d].length, 0);
+  const allHappy = allDates.reduce((s, d) => s + data[d].reduce((ss, r) => ss + r.score, 0), 0);
+  document.getElementById('totalDays').textContent = allDates.length;
+  document.getElementById('totalRecords').textContent = allRecords;
+  document.getElementById('totalHappy').textContent = allHappy;
+}
+
+function drawLineChart(canvasId, labels, values, colorBase, fill) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (values.length === 0) {
+    ctx.fillStyle = '#CCC';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('还没有数据，开始记录吧', W/2, H/2);
+    return;
+  }
+
+  const padL = 40, padR = 16, padT = 16, padB = 30;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const maxV = Math.max(...values, 1);
+  const minV = Math.min(...values, 0);
+  const range = maxV - minV || 1;
+
+  const pts = values.map((v, i) => ({
+    x: padL + (values.length === 1 ? cW / 2 : (i / (values.length - 1)) * cW),
+    y: padT + cH - ((v - minV) / range) * cH
+  }));
+
+  // 网格
+  ctx.strokeStyle = '#F5F0EB';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (cH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#C4B5A5';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    const val = Math.round(maxV - (range / 4) * i);
+    ctx.fillText(val, padL - 6, y + 4);
+  }
+
+  // X轴标签
+  ctx.fillStyle = '#C4B5A5';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(labels.length / 7));
+  labels.forEach((l, i) => {
+    if (i % step === 0 || i === labels.length - 1) {
+      ctx.fillText(l, pts[i].x, H - 6);
+    }
+  });
+
+  // 填充
+  if (fill) {
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + cH);
+    grad.addColorStop(0, colorBase + '0.3)');
+    grad.addColorStop(1, colorBase + '0.02)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, padT + cH);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length-1].x, padT + cH);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  // 线
+  ctx.beginPath();
+  ctx.strokeStyle = colorBase + '1)';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+
+  // 点
+  pts.forEach((p, i) => {
+    if (pts.length <= 14 || i === pts.length - 1) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'white';
+      ctx.fill();
+      ctx.strokeStyle = colorBase + '1)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+  });
+
+  // 最后一个值标注
+  if (pts.length > 0) {
+    const last = pts[pts.length - 1];
+    ctx.fillStyle = colorBase + '1)';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(values[values.length - 1], last.x, last.y - 10);
+  }
+}
+
+function drawBarChart(canvasId, labels, values) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (values.length === 0) {
+    ctx.fillStyle = '#CCC';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('还没有数据', W/2, H/2);
+    return;
+  }
+
+  const padL = 40, padR = 16, padT = 16, padB = 30;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const maxV = Math.max(...values, 1);
+
+  const barW = Math.min(24, (cW / values.length) * 0.6);
+  const gap = cW / values.length;
+
+  // 网格
+  ctx.strokeStyle = '#F5F0EB';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (cH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#C4B5A5';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxV - (maxV/4)*i), padL - 6, y + 4);
+  }
+
+  // 柱子
+  values.forEach((v, i) => {
+    const x = padL + gap * i + gap / 2 - barW / 2;
+    const h = (v / maxV) * cH;
+    const y = padT + cH - h;
+
+    const grad = ctx.createLinearGradient(x, y, x, padT + cH);
+    grad.addColorStop(0, '#FF6B9D');
+    grad.addColorStop(1, '#FFA3C4');
+    ctx.fillStyle = grad;
+
+    // 圆角矩形
+    const r = Math.min(barW / 2, 6);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + barW - r, y);
+    ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+    ctx.lineTo(x + barW, padT + cH);
+    ctx.lineTo(x, padT + cH);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.fill();
+
+    // 标签
+    const step = Math.max(1, Math.floor(labels.length / 7));
+    if (i % step === 0 || i === labels.length - 1) {
+      ctx.fillStyle = '#C4B5A5';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(labels[i], padL + gap * i + gap / 2, H - 6);
+    }
+
+    // 值
+    if (v > 0 && values.length <= 14) {
+      ctx.fillStyle = '#FF6B9D';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(v, padL + gap * i + gap / 2, y - 4);
+    }
+  });
+}
+
+// ========= 历史 =========
+let historyOffset = 0;
+
+function navHistory(dir) {
+  historyOffset += dir;
+  if (historyOffset > 0) historyOffset = 0;
+  renderHistory();
+}
+
+function renderHistory() {
+  const d = new Date();
+  d.setDate(d.getDate() + historyOffset);
+  const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+  document.getElementById('historyDate').textContent = formatDate(ds);
+
+  const data = loadData();
+  const records = data[ds] || [];
+  const container = document.getElementById('historyRecords');
+
+  if (records.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">~</div><p>这天没有记录</p></div>';
+    return;
+  }
+
+  const total = records.reduce((s, r) => s + r.score, 0);
+  container.innerHTML = `<div style="text-align:center;margin-bottom:12px;color:var(--text-light);font-size:0.85em;">当日开心值合计：<b style="color:var(--primary);font-size:1.3em;">${total}</b></div>` +
+    records.map(r => {
+      const cls = r.score <= 3 ? 'score-low' : r.score <= 6 ? 'score-mid' : 'score-high';
+      return `<div class="record-item">
+        <div class="record-score ${cls}">${r.score}</div>
+        <div class="record-content">
+          <div class="record-text">${escHtml(r.text)}</div>
+          <div class="record-time">${r.time}</div>
+        </div>
+        <button class="record-delete" onclick="deleteRecord('${ds}',${r.id});renderHistory();" title="删除">&times;</button>
+      </div>`;
+    }).join('');
+}
+
+// ========= Tab切换 =========
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['records', 'chart', 'history'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+
+  if (name === 'chart') renderCharts();
+  if (name === 'history') { historyOffset = 0; renderHistory(); }
+}
+
+// ========= 入口 =========
+function renderAll() {
+  renderTodayRecords();
+  renderStreak();
+}
+
+// Enter键提交
+document.getElementById('inputText').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    addRecord();
+  }
+});
+
+renderAll();
+
+// 窗口resize重绘图表
+window.addEventListener('resize', () => {
+  if (document.getElementById('sec-chart').classList.contains('active')) {
+    renderCharts();
+  }
+});
+
+// 注册 Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
